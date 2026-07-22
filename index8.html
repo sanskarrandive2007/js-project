@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live Character & Word Analyzer</title>
+
+<style>
+.p {
+    width: 300px;
+    height: 150px;
+    display: block;
+    margin-bottom: 10px;
+}
+.s {
+    margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Live Character & Word Analyzer</h2>
+
+<textarea class="p" id="text"></textarea>
+<button class="s" onclick="analyze()">Analyze</button>
+
+<p id="charCount">Characters (including spaces): 0</p>
+<p id="wordCount">Words: 0</p>
+<p id="sentCount">Sentences (full stops): 0</p>
+
+<script>
+function analyze() {
+    let text = document.getElementById("text").value;
+
+    
+    let characters = text.length;
+
+   
+    let words = text.trim() === "" ? 0 : text.trim().split(/\s+/).length;
+
+    
+    let sentences = text.split(".").filter(s => s.trim() !== "").length;
+
+    document.getElementById("charCount").innerText =
+        "Characters (including spaces): " + characters;
+
+    document.getElementById("wordCount").innerText =
+        "Words: " + words;
+
+    document.getElementById("sentCount").innerText =
+        "Sentences (full stops): " + sentences;
+}
+</script>
+
+</body>
+</html>

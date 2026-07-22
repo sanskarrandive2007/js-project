@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DBMS Midsem Master Quiz (111 Questions)</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --container-bg: #1e293b;
+            --text-main: #f8fafc;
+            --accent: #38bdf8;
+            --correct: #22c55e;
+            --wrong: #ef4444;
+            --border: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .quiz-container {
+            background: var(--container-bg);
+            max-width: 800px;
+            width: 100%;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            border: 1px solid var(--border);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .header h1 {
+            font-size: 1.3rem;
+            color: var(--accent);
+        }
+
+        .score-tracker {
+            font-weight: bold;
+            background: #0f172a;
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .question-text {
+            font-size: 1.25rem;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option {
+            background: #0f172a;
+            border: 2px solid var(--border);
+            padding: 12px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            color: var(--text-main);
+            transition: all 0.2s ease;
+            text-align: left;
+        }
+
+        .option:hover:not(.disabled) {
+            border-color: var(--accent);
+            background: #1e293b;
+        }
+
+        .option.correct {
+            background: rgba(34, 197, 94, 0.1);
+            border-color: var(--correct);
+            color: var(--correct);
+        }
+
+        .option.wrong {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: var(--wrong);
+            color: var(--wrong);
+        }
+
+        .option.disabled { cursor: not-allowed; }
+
+        .explanation-box {
+            display: none;
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(56, 189, 248, 0.05);
+            border-left: 4px solid var(--accent);
+            border-radius: 0 8px 8px 0;
+            line-height: 1.6;
+        }
+
+        .explanation-box.active { display: block; }
+
+        .btn-next {
+            display: none;
+            margin-top: 20px;
+            width: 100%;
+            padding: 15px;
+            background: var(--accent);
+            color: #0f172a;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-next:hover { background: #7dd3fc; }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <div class="header">
+            <h1>DBMS Midsem Quiz (111 Qs)</h1>
+            <div class="score-tracker">Score: <span id="score">0</span> / <span id="total">0</span></div>
+        </div>
+
+        <div id="quiz-area">
+            <h2 class="question-text" id="question">Loading question...</h2>
+            <div class="options-grid" id="options"></div>
+
+            <div class="explanation-box" id="explanation-container">
+                <div style="color: var(--accent); font-weight: bold; margin-bottom: 5px;">Result:</div>
+                <div id="explanation-text"></div>
+            </div>
+
+            <button class="btn-next" id="next-btn" onclick="loadNextQuestion()">Next Question ➔</button>
+        </div>
+    </div>
+
+    <script>
+        // Complete dataset of all 111 questions
+        const dbmsData = [
+            { q: "1. DBMS stands for:", o: ["Data Backup Management System", "Database Management System", "Data Base Machine Software", "Database Manipulation Service"], a: 1 },
+            { q: "2. Smallest unit of data in DBMS:", o: ["Field", "Record", "File", "Database"], a: 0 },
+            { q: "3. Collection of related fields:", o: ["Database", "Record/Tuple", "File", "Table"], a: 1 },
+            { q: "4. Collection of records:", o: ["Field", "File/Table", "Database", "Key"], a: 1 },
+            { q: "5. In relational model, a table is called:", o: ["Tuple", "Attribute", "Relation", "Domain"], a: 2 },
+            { q: "6. A column in a table is:", o: ["Tuple", "Attribute", "Domain", "Entity"], a: 1 },
+            { q: "7. A row in a table is:", o: ["Tuple", "Attribute", "Domain", "Schema"], a: 0 },
+            { q: "8. Set of allowed values for an attribute:", o: ["Tuple", "Attribute", "Domain", "Instance"], a: 2 },
+            { q: "9. Description of database structure:", o: ["Schema", "Instance", "Snapshot", "Subschema"], a: 0 },
+            { q: "10. Data in database at a particular moment:", o: ["Schema", "Instance", "View", "Subschema"], a: 1 },
+            { q: "11. DBMS provides data:", o: ["Dependency", "Redundancy", "Independence", "Inconsistency"], a: 2 },
+            { q: "12. Which is NOT a DBMS function:", o: ["Data definition", "Data manipulation", "OS management", "Data control"], a: 2 },
+            { q: "13. Three-schema architecture includes:", o: ["Physical, Logical, View", "Internal, External, Schema", "DDL, DML, DCL", "1NF, 2NF, 3NF"], a: 0 },
+            { q: "14. DDL stands for:", o: ["Data Definition Language", "Data Manipulation Language", "Data Control Language", "Database Definition Logic"], a: 0 },
+            { q: "15. DML is used for:", o: ["Defining schema", "Inserting/updating data", "Granting permissions", "Creating indexes"], a: 1 },
+            { q: "16. Which is DCL command:", o: ["SELECT", "CREATE", "GRANT", "UPDATE"], a: 2 },
+            { q: "17. TCL command to save work:", o: ["ROLLBACK", "COMMIT", "SAVEPOINT", "SET TRANSACTION"], a: 1 },
+            { q: "18. Person responsible for DB design & security:", o: ["DB User", "Application Programmer", "DBA", "End User"], a: 2 },
+            { q: "19. Which is NOT a data model:", o: ["Relational", "Hierarchical", "Network", "Procedural"], a: 3 },
+            { q: "20. E-R model is used in:", o: ["Physical design", "Conceptual design", "Implementation", "Testing"], a: 1 },
+            { q: "21. Key that uniquely identifies a tuple:", o: ["Foreign key", "Primary key", "Alternate key", "Super key"], a: 1 },
+            { q: "22. Attribute that can uniquely identify tuples but isn't primary key:", o: ["Foreign key", "Candidate key", "Composite key", "Artificial key"], a: 1 },
+            { q: "23. Set of attributes that uniquely identifies tuples:", o: ["Candidate key", "Super key", "Foreign key", "Primary key"], a: 1 },
+            { q: "24. Key made of multiple attributes:", o: ["Super key", "Composite key", "Foreign key", "Candidate key"], a: 1 },
+            { q: "25. Key used to link two tables:", o: ["Primary key", "Foreign key", "Candidate key", "Alternate key"], a: 1 },
+            { q: "26. Foreign key value must match:", o: ["Any value", "Primary key in referenced table or NULL", "Only NULL", "Any candidate key"], a: 1 },
+            { q: "27. Constraint that enforces domain integrity:", o: ["PRIMARY KEY", "FOREIGN KEY", "CHECK", "NOT NULL"], a: 2 },
+            { q: "28. NOT NULL is which type of constraint:", o: ["Entity integrity", "Referential integrity", "Domain integrity", "User-defined"], a: 2 },
+            { q: "29. PRIMARY KEY implies:", o: ["UNIQUE only", "NOT NULL only", "UNIQUE + NOT NULL", "None"], a: 2 },
+            { q: "30. Referential integrity is enforced by:", o: ["Primary key", "Foreign key", "Unique key", "Check"], a: 1 },
+            { q: "31. Which key can have NULL values:", o: ["Primary key", "Foreign key", "Candidate key", "None"], a: 1 },
+            { q: "32. Minimum super key is:", o: ["Primary key", "Candidate key", "Foreign key", "Composite key"], a: 1 },
+            { q: "33. If table has 3 candidate keys, how many primary keys:", o: ["3", "1", "0", "2"], a: 1 },
+            { q: "34. UNIQUE constraint allows how many NULLS:", o: ["0", "1", "Multiple, depends on DBMS", "Unlimited"], a: 2 },
+            { q: "35. DEFAULT constraint does what:", o: ["Checks value", "Sets value if none given", "Ensures uniqueness", "Links tables"], a: 1 },
+            { q: "36. Command to create a table:", o: ["MAKE", "CREATE TABLE", "NEW TABLE", "BUILD"], a: 1 },
+            { q: "37. Remove all rows but keep structure:", o: ["DROP", "DELETE", "TRUNCATE", "REMOVE"], a: 2 },
+            { q: "38. Remove table structure + data:", o: ["DROP", "DELETE", "TRUNCATE", "REMOVE"], a: 0 },
+            { q: "39. DELETE without WHERE does what:", o: ["Error", "Deletes all rows", "Deletes table", "Nothing"], a: 1 },
+            { q: "40. TRUNCATE vs DELETE:", o: ["Both same", "TRUNCATE is DDL, DELETE is DML", "DELETE is faster", "TRUNCATE uses WHERE"], a: 1 },
+            { q: "41. Goal of normalization:", o: ["Increase redundancy", "Reduce redundancy & anomalies", "Speed up all queries", "Increase storage"], a: 1 },
+            { q: "42. 1NF requires:", o: ["No partial dependency", "Atomic values, no repeating groups", "No transitive dependency", "Every determinant is candidate key"], a: 1 },
+            { q: "43. 2NF requires:", o: ["1NF + no partial dependency", "1NF + no transitive dependency", "Only atomic values", "BCNF"], a: 0 },
+            { q: "44. 3NF requires:", o: ["2NF + no transitive dependency", "2NF + no partial dependency", "Only atomic values", "BCNF"], a: 0 },
+            { q: "45. BCNF is stricter version of:", o: ["1NF", "2NF", "3NF", "4NF"], a: 2 },
+            { q: "46. Partial dependency means:", o: ["Non-key depends on part of composite key", "Non-key depends on another non-key", "Key depends on non-key", "All of above"], a: 0 },
+            { q: "47. Transitive dependency means:", o: ["A→B, B→C, then A→C via B where B not key", "Part of key determines attribute", "Attribute determines key", "None"], a: 0 },
+            { q: "48. A→B means:", o: ["A determines B", "B determines A", "A and B same", "A is foreign key"], a: 0 },
+            { q: "49. Anomalies caused by poor normalization:", o: ["Insert, Delete, Update", "Read, Write", "Commit, Rollback", "Deadlock"], a: 0 },
+            { q: "50. Denormalization is done to:", o: ["Reduce redundancy", "Improve read performance", "Enforce integrity", "Save space"], a: 1 },
+            { q: "51. Lossless decomposition ensures:", o: ["No data loss on join", "No redundancy", "No anomalies", "Faster queries"], a: 0 },
+            { q: "52. Dependency preservation means:", o: ["All FDs enforced after decomposition", "No FDs lost", "Both A and B", "None"], a: 2 },
+            { q: "53. If R(A,B,C) and A→B, key is:", o: ["A", "AC", "AB", "C"], a: 1 },
+            { q: "54. Transaction is:", o: ["Single SQL statement", "Logical unit of work", "Table", "Index"], a: 1 },
+            { q: "55. Atomicity means:", o: ["All or nothing", "Consistent state", "Isolated execution", "Permanent changes"], a: 0 },
+            { q: "56. Consistency means:", o: ["All or nothing", "DB moves from valid state to valid state", "Isolated execution", "Permanent changes"], a: 1 },
+            { q: "57. Isolation means:", o: ["All or nothing", "Consistent state", "Concurrent transactions don't interfere", "Permanent changes"], a: 2 },
+            { q: "58. Durability means:", o: ["All or nothing", "Consistent state", "Isolated execution", "Committed changes survive failure"], a: 3 },
+            { q: "59. Transaction states include:", o: ["Active, Partially Committed, Committed", "Only Active, Committed", "Start, End", "Run, Stop"], a: 0 },
+            { q: "60. Failed transaction goes to:", o: ["Committed", "Aborted", "Partially committed", "Active"], a: 1 },
+            { q: "61. Schedule where transactions execute one after another:", o: ["Concurrent", "Serial", "Serializable", "Non-serial"], a: 1 },
+            { q: "62. Serial schedule always:", o: ["Inconsistent", "Consistent", "Causes deadlock", "Violates ACID"], a: 1 },
+            { q: "63. Serializable schedule is:", o: ["Same as serial", "Concurrent but effect = some serial schedule", "Always faster", "Never consistent"], a: 1 },
+            { q: "64. Dirty read problem:", o: ["Read uncommitted data", "Read same data twice, different values", "Lost update", "Phantom read"], a: 0 },
+            { q: "65. Non-repeatable read:", o: ["Read uncommitted data", "Same query returns different values in same transaction", "Lost update", "Phantom read"], a: 1 },
+            { q: "66. Phantom read:", o: ["New rows appear in re-run of query due to other transaction", "Read uncommitted data", "Lost update", "Deadlock"], a: 0 },
+            { q: "67. Lost update occurs when:", o: ["Two transactions update same data based on old read", "Transaction reads uncommitted data", "New rows appear", "Deadlock"], a: 0 },
+            { q: "68. Two-Phase Locking (2PL) has:", o: ["Growing + shrinking phase", "Only growing", "Only shrinking", "No phases"], a: 0 },
+            { q: "69. Strict 2PL releases exclusive locks when:", o: ["After use", "After transaction commits/aborts", "Never", "At start"], a: 1 },
+            { q: "70. Deadlock occurs when:", o: ["Transactions wait for each other cyclically", "No locks used", "Too many indexes", "Disk full"], a: 0 },
+            { q: "71. Checkpoint in recovery is:", o: ["Point where all logs flushed and DB consistent", "Backup", "Index rebuild", "Transaction start"], a: 0 },
+            { q: "72. A collection of conceptual tools for describing data, relationships, semantics and constraints is referred to as:", o: ["Data Model", "E-R Model", "DBMS", "All of the above"], a: 0 },
+            { q: "73. Dr. E.F. Codd represented how many rules that a database must obey to be considered truly relational?", o: ["10", "15", "14", "12"], a: 3 },
+            { q: "74. In E-R Diagram, weak entity is represented by:", o: ["Rectangle", "Square", "Double Rectangle", "Circle"], a: 2 },
+            { q: "75. An entity that is related with itself is known as:", o: ["Binary relationship", "Recursive relationship", "Ternary relationship", "None of the above"], a: 1 },
+            { q: "76. A bottom-up approach in which two lower-level entities combine to form a higher-level entity is:", o: ["Aggregation", "Specialization", "Generalization", "None of the above"], a: 2 },
+            { q: "77. An entity set that does not have sufficient attributes to form a primary key is called:", o: ["Primary entity set", "Weak entity set", "Strong entity set", "None of the above"], a: 1 },
+            { q: "78. Which SQL command deletes all records but does not remove the structure?", o: ["Drop", "Insert", "Truncate", "None of the above"], a: 2 },
+            { q: "79. Which of the following is a Data Definition Language (DDL) command?", o: ["Delete", "Insert", "Drop", "Merge"], a: 2 },
+            { q: "80. In which database is data organized in the form of trees with nodes?", o: ["Hierarchical", "Relational", "Network", "None"], a: 0 },
+            { q: "81. Which command is used to retrieve records from one or more tables?", o: ["Delete", "Insert", "Drop", "Select"], a: 3 },
+            { q: "82. Rows of a relation are called:", o: ["Entity", "Degree", "Tuples", "None"], a: 2 },
+            { q: "83. The number of tuples in a relation is called:", o: ["Cardinality", "Entity", "Column", "None"], a: 0 },
+            { q: "84. Which of the following is a Data Manipulation Language (DML) command?", o: ["Create", "Alter", "Merge", "Drop"], a: 2 },
+            { q: "85. Which is a top-down approach where a higher-level entity is divided into lower-level entities?", o: ["Aggregation", "Specialization", "Generalization", "None"], a: 1 },
+            { q: "86. Which of the following is NOT a type of database?", o: ["Hierarchical", "Relational", "Network", "Transition"], a: 3 },
+            { q: "87. In a relational database, each tuple is divided into fields called:", o: ["Relations", "Domains", "Queries", "None"], a: 1 },
+            { q: "88. The language used in application programs to request data from DBMS is:", o: ["DML", "DDL", "DCL", "None"], a: 0 },
+            { q: "89. Which SQL command is used to update existing rows in a table?", o: ["Insert", "Delete", "Update", "None"], a: 2 },
+            { q: "90. The smallest unit of meaningful data is:", o: ["Record", "Field", "Table", "None"], a: 1 },
+            { q: "91. A relation between two entities treated as a single entity is called:", o: ["Aggregation", "Specialization", "Generalization", "None"], a: 0 },
+            { q: "92. In a relational table, attribute represents:", o: ["Column or field", "Entity", "Row", "None"], a: 0 },
+            { q: "93. E-R Modeling technique is a:", o: ["Top-down approach", "Bottom-up approach", "Hybrid approach", "None"], a: 0 },
+            { q: "94. The number of attributes in a relation is called:", o: ["Row", "Column", "Degree", "None"], a: 2 },
+            { q: "95. TCL stands for:", o: ["Transmission Control Language", "Transaction Central Language", "Ternary Control Language", "Transaction Control Language"], a: 3 },
+            { q: "96. A top-to-bottom relationship among items in a database is established by:", o: ["Network Schema", "Relational Schema", "Hierarchical Schema", "None"], a: 2 },
+            { q: "97. Aggregation is a special form of:", o: ["Specialization", "Association", "Generalization", "None"], a: 1 },
+            { q: "98. Key attribute is represented in E-R diagram by:", o: ["Ellipse with underline", "Rectangle with underline", "Double rectangle", "None"], a: 0 },
+            { q: "99. Which TCL command permanently saves a transaction?", o: ["Rollback", "Savepoint", "Commit", "None"], a: 2 },
+            { q: "100. Which TCL command restores database to last committed state?", o: ["Rollback", "Savepoint", "Commit", "None"], a: 0 },
+            { q: "101. Which is used to control privileges in a database?", o: ["DML", "DDL", "DQL", "DCL"], a: 3 },
+            { q: "102. Which SQL statement is used to extract data?", o: ["Extract", "Get", "Open", "Select"], a: 3 },
+            { q: "103. Which keyword returns different values?", o: ["Select", "Get", "Open", "Distinct"], a: 3 },
+            { q: "104. Which is a standard interactive and programming language for database access?", o: ["SQL", "PHP", "ASP", "None"], a: 0 },
+            { q: "105. The process of organizing data into related tables is called:", o: ["Generalization", "Normalization", "Specialization", "None"], a: 1 },
+            { q: "106. The candidate key chosen to uniquely identify each row is called:", o: ["Primary Key", "Foreign Key", "Alternate Key", "None"], a: 0 },
+            { q: "107. Which integrity constraint maintains consistency across relations?", o: ["Entity Integrity", "Referential Integrity", "Domain Integrity", "None"], a: 1 },
+            { q: "108. Which is the preferred method for enforcing data integrity?", o: ["Cursors", "Constraints", "Triggers", "None"], a: 1 },
+            { q: "109. Another name for weak entity is:", o: ["Dominant", "Child", "Owner", "None"], a: 1 },
+            { q: "110. Which command removes a relation from SQL database?", o: ["Delete", "Remove", "Drop", "None"], a: 2 },
+            { q: "111. Which command saves transaction permanently?", o: ["Commit", "Rollback", "Savepoint", "None"], a: 0 }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        const questionEl = document.getElementById('question');
+        const optionsEl = document.getElementById('options');
+        const explanationContainer = document.getElementById('explanation-container');
+        const explanationText = document.getElementById('explanation-text');
+        const nextBtn = document.getElementById('next-btn');
+        const scoreEl = document.getElementById('score');
+        const totalEl = document.getElementById('total');
+
+        function initQuiz() {
+            totalEl.innerText = dbmsData.length;
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            explanationContainer.classList.remove('active');
+            nextBtn.style.display = 'none';
+            optionsEl.innerHTML = '';
+
+            const currentData = dbmsData[currentQuestionIndex];
+            questionEl.innerText = `[${currentQuestionIndex + 1}/${dbmsData.length}] ` + currentData.q;
+
+            currentData.o.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option';
+                btn.innerText = opt;
+                btn.onclick = () => selectAnswer(index, btn, currentData);
+                optionsEl.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(selectedIndex, selectedBtn, currentData) {
+            const allOptions = document.querySelectorAll('.option');
+            allOptions.forEach(btn => btn.classList.add('disabled'));
+
+            const correctIndex = currentData.a;
+            
+            if (selectedIndex === correctIndex) {
+                selectedBtn.classList.add('correct');
+                score++;
+                scoreEl.innerText = score;
+                explanationText.innerHTML = `Correct! The answer is <strong>${currentData.o[correctIndex]}</strong>.`;
+            } else {
+                selectedBtn.classList.add('wrong');
+                allOptions[correctIndex].classList.add('correct');
+                explanationText.innerHTML = `Incorrect. The correct answer is <strong>${currentData.o[correctIndex]}</strong>.`;
+            }
+
+            explanationContainer.classList.add('active');
+            nextBtn.style.display = 'block';
+            
+            if(currentQuestionIndex === dbmsData.length - 1) {
+                nextBtn.innerText = "Finish Quiz";
+            }
+        }
+
+        function loadNextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < dbmsData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            const percentage = Math.round((score / dbmsData.length) * 100);
+            questionEl.innerText = "Exam Completed!";
+            optionsEl.innerHTML = `
+                <div style="text-align: center; font-size: 1.2rem; padding: 20px;">
+                    <p>Final Score: <strong>${score} out of ${dbmsData.length}</strong> (${percentage}%)</p>
+                    <button style="margin-top:20px; padding:10px 20px; background:var(--accent); border:none; border-radius:5px; cursor:pointer; font-weight:bold; color:#0f172a;" onclick="location.reload()">Restart Quiz</button>
+                </div>
+            `;
+            explanationContainer.classList.remove('active');
+            nextBtn.style.display = 'none';
+        }
+
+        window.onload = initQuiz;
+    </script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <label>Comments</label><br>
+    <textarea name="" id=""></textarea>
+    <p>max limit 200</p>
+    
+    <label for="">OTP</label>
+    <input type="text" id="otp" onchange="checkOTP()">
+    <p id="op"></p>
+    <script>
+        // let firstname = "Sanskar"
+        // let lastname = "Randive"
+        // let space = " "
+        
+        // console.log(firstname + space + lastname);
+        // function getfullname() {
+        //     return firstname + space + lastname;
+        // }
+        // console.log(getfullname());
+        function checkOTP(){
+
+        
+
+    let otp = 1234;
+    let usrOTP=document.getElementById("otp").value
+    if(usrOTP == otp){
+        document.getElementById("op").innerHTML="OTP is correct".italics().bold().fontcolor("red")
+
+    }
+    else{
+        document.getElementById("op").innerText="OTP is incorrect"
+    }
+}
+
+    </script>
+</body>
+</html>

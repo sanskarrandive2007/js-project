@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <body>
+
+        <div>
+            <button onclick="moveRight()">Shift Right</button>
+            <button onclick="moveLeft()">Shift Left</button>
+            <br><br>
+            <img src="https://fastly.picsum.photos/id/1/200/300.jpg?hmac=jH5bDkLr6Tgy3oAg5khKCHeunZMHq0ehBZr6vGifPLY" width="150px" styles="margin : 200px">
+
+            <script>
+                // let arr = [1,2,3];
+                // let str = "Hello"
+                // console.log(arr instanceof Array);
+                // console.log(str instanceof String);
+                let margin = 0;
+                function moveLeft(){
+                    
+                 let img = document.querySelector("img")
+                  margin += 20;
+                 img.style.marginLeft = margin + "px";
+                }
+                
+                function moveRight(){
+               
+                 let img = document.querySelector("img")
+                 margin -= 20;
+                 img.style.marginRight =margin + "px";
+
+                }
+            </script>
+        </div>
+       
+</body>
+</html>

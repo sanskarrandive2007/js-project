@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+   <body>
+    <input type="checkbox" id="check-btn" onchange="runCheck()">
+    <label id="check-lbl">Out Of Stock</label><br><br>
+
+    <button id="show-btn" onclick="runHide()">Hide</button>
+
+    <script>
+        //check boolean data type hai ya nahi
+        // let abc = "true";
+        // abc = 123;
+        // abc = false;
+        // (abc == "true") ? true : false;
+        function runHide(){
+         let btnText = document.getElementById("show-btn")
+         btnText.innerText = (btnText.innerText == "Hide") ? "Show" : "Hide"
+        }
+        function runCheck(){
+
+        
+
+       let checkBtn = document.querySelector("#check-btn").checked
+       let checkLbl = document.querySelector("#check-lbl")
+
+       checkLbl.innerText = (checkBtn) ? "In Stock" : "Out of Stock"
+        }
+    </script>
+    
+       
+    
+</body>
+</html>

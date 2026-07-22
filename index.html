@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Document</title>
+</head>
+<body>
+    <label>Comments</label><br>
+    <textarea name="" id="comments" onkeyup="checklimit()"></textarea>
+    <p>max limit 200</p>
+    
+    <label for="">OTP</label>
+    <input type="text" id="otp" onchange="checkOTP()">
+    <p id="op"></p>
+
+    <script>
+           function checklimit(){
+        let lengthvalue= document.getElementById("comments").value
+        let maxchar = 200;
+        let remaining = maxchar - lengthvalue.length;
+        console.log(remaining)
+           }
+    </script>
+    
+</body>
+</html>
